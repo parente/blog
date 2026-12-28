@@ -1,8 +1,10 @@
 name: Dependabot Auto-Merge
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    # Customize this list for each repo (must match workflow `name:` or path).
+    workflows: ["Build and Deploy to Pages"]
+    types: [completed]
 
 permissions:
   pull-requests: write
@@ -11,15 +13,24 @@ permissions:
 jobs:
   enable-auto-merge:
     runs-on: ubuntu-latest
-    # Defense-in-depth: strictly verify event actor, PR author, and same-repo origin.
-    # Never checkout or execute PR code in this pull_request_target workflow.
+    # Verify the triggering workflow succeeded on a PR event initiated by dependabot[bot].
+    # Never checkout or execute PR code in this workflow.
     if: >-
-      github.actor == 'dependabot[bot]' &&
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
     steps:
-      - name: Enable auto-merge
+      - name: Enable auto-merge on verified Dependabot PR
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr merge --auto --squash "$PR_URL"
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          PR_URL=$(gh api "repos/${REPO}/commits/${HEAD_SHA}/pulls" \
+            --jq '.[] | select(.state == "open" and .user.login == "dependabot[bot]" and .head.repo.full_name == env.REPO) | .html_url' \
+            | head -n1)
+          if [ -z "$PR_URL" ]; then
+            echo "No matching open same-repo Dependabot PR found for ${HEAD_SHA}."
+            exit 0
+          fi
+          gh pr merge --auto --squash "$PR_URL"
