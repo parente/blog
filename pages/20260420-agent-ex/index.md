@@ -30,6 +30,6 @@ I don't know if this little experiment will maintain something useful or turn to
 gibberish. I'm genuinely interested in finding out. 🍿
 
 **Update (2026-12-28):** The result met expectations for the few months that I
-ran it. The updates were conservative, bordering on boring each month. I suspect
-newer models would do a better job at identiying facets, similarities, and
-differences worth surfacing.
+ran the workflow. The updates were conservative, bordering on boring each month.
+I suspect newer models would do a better job at identiying facets, similarities,
+and differences worth surfacing.
