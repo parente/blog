@@ -1,18 +1,18 @@
 #!/usr/bin/env python
 """Renders my blog."""
+
+import contextlib
 import glob
 import os
 import re
 import shutil
-
 from datetime import datetime
 from os.path import join
-from typing import NotRequired, TypedDict
+from typing import Any, NotRequired, TypedDict, cast
 
-import mako.template
 import mako.lookup
+import mako.template
 import markdown
-
 
 # Default to my blog configuration, but let env vars override
 SITE_AUTHOR = os.environ.get("SITE_AUTHOR", "Peter Parente")
@@ -46,14 +46,14 @@ class Page(TypedDict):
     author: NotRequired[str]
     # Brief introductory comment above the start of a page *in HTML*
     author_comment: NotRequired[str]
-    # YYYY-MM-DD date of the page
-    date: NotRequired[str]
+    # YYYY-MM-DD date of the page (parsed to datetime by org_pages)
+    date: NotRequired[str | datetime]
     # A brief summary of the page
     excerpt: str
     # The rendered HTML of the page
     html: NotRequired[str]
     # The next page in chronological series of pages
-    next: "Page"
+    next: Page
     # Flag to skip rendering the page
     skip: NotRequired[str | bool]
     # The URL slug of the page
@@ -157,14 +157,18 @@ def org_pages(pages: list[Page]):
     Use the `date` key for sorting. Add a `next` key to link one page to the next.
     """
     for page in pages:
-        if "date" in page:
-            page["date"] = datetime.strptime(page["date"], "%Y-%m-%d")
-    pages.sort(key=lambda page: page.get("date", datetime(1900, 1, 1)), reverse=True)
+        date = page.get("date")
+        if isinstance(date, str):
+            page["date"] = datetime.strptime(date, "%Y-%m-%d")
+
+    def page_date(page: Page) -> datetime:
+        date = page.get("date")
+        return date if isinstance(date, datetime) else datetime(1900, 1, 1)
+
+    pages.sort(key=page_date, reverse=True)
     for i, page in enumerate(pages):
-        try:
+        with contextlib.suppress(IndexError):
             page["next"] = pages[i + 1]
-        except IndexError:
-            pass
 
 
 class MarkdownParser:
@@ -180,7 +184,7 @@ class MarkdownParser:
             output_format="html",
         )
 
-    def execute(self, path: str, page: Page):
+    def execute(self, path: str, page: dict[str, Any]):
         """Parse an md file in the path and update the page with its HTML rendered content and
         metadata."""
         # Don't leave conversion state across pages (e.g., footnotes)
@@ -193,10 +197,9 @@ class MarkdownParser:
             print("Processing", path, "as Markdown")
             text = f.read()
         html = self.md.convert(text)
-        meta = self.md.Meta
+        meta: dict[str, list[str]] = getattr(self.md, "Meta", {})
         for key, value in meta.items():
-            meta[key] = " ".join(value)
-        page.update(meta)
+            page[key] = " ".join(value)
 
         # Populate fields expected by the templates
         if "author" not in page:
@@ -205,7 +208,7 @@ class MarkdownParser:
             page["excerpt"] = self._build_excerpt(text)
         if "allow_comments" not in page:
             page["allow_comments"] = True
-        else:
+        elif isinstance(page["allow_comments"], str):
             page["allow_comments"] = page["allow_comments"].lower() in (
                 "true",
                 "yes",
@@ -215,7 +218,7 @@ class MarkdownParser:
         page["slug"] = self._build_page_slug(page)
         page["html"] = html
 
-    def _build_page_slug(self, page: Page):
+    def _build_page_slug(self, page: dict[str, Any]):
         """Build a slug for the page using the non-date portion of the subdirector."""
         slug = os.path.basename(page["src"])
         return m.group(1) if (m := re.match(r"\d{8}-(.*)", slug)) is not None else slug
@@ -239,23 +242,23 @@ class MarkdownParser:
         return self.md.convert("\n".join(lines[start + 1 : end]))
 
 
-def load_pages():
+def load_pages() -> list[Page]:
     """Parse data and metadata for all pages.
 
     Iterate over the page directories. Pass the page source document and in-memory page
     representation to all parsers. Raise a RuntimeError if no parser emits HTML for the page.
     """
-    pages = []
+    pages: list[Page] = []
     handlers = [MarkdownParser()]
     for path in glob.glob(join(PAGES_DIR, "*")):
-        page: Page = {}
+        page: dict[str, Any] = {}
         for handler in handlers:
             handler.execute(path, page)
         if "skip" in page:
             continue
         elif "html" not in page:
             raise RuntimeError("Nothing rendered HTML for " + path)
-        pages.append(page)
+        pages.append(cast(Page, page))
     return pages
 
 
