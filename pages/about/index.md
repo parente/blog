@@ -8,4 +8,6 @@ allow_comments: false
 
 I am a [toolsmith computer scientist](http://www.cs.unc.edu/~brooks/Toolsmith-CACM.pdf) with 25+ years of experience across academia, industry, and open source. I am motivated by opportunities to help people and address social issues through the thoughtful, collaborative application of technology. I constantly hone my craft, and enjoy sharing what I learn and build with others.
 
+[Reach out to chat](https://tidbitly.com) if you're working through a technical challenge and think I can help.
+
 <br />

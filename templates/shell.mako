@@ -9,6 +9,7 @@
     <%block name="header">
       <title>${site_name}</title>
     </%block>
+    <link rel="icon" href="${site_root}/static/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title="RSS 2.0" href="${site_root}/feed/index.xml" />
     <link rel="alternate" type="application/atom+xml" title="Atom 1.0" href="${site_root}/feed/atom/index.xml" />
     <link rel="stylesheet" type="text/css" href="${site_root}/static/css/pygments.css" />
@@ -43,12 +44,12 @@
       <div class="row footerSection gx-5" id="siteMeta">
 
         <div class="col-md-3" id="social">
-          <h3>Contact</h3>
+          <h3>Follow</h3>
           <div>
-            <i class="fa-brands fa-bluesky"></i></i> <a href="https://bsky.app/profile/parente.dev">Bluesky</a><br/>
-            <i class="fa-brands fa-github"></i> <a href="https://github.com/parente">GitHub</a><br/>
-            <i class="fa-brands fa-linkedin"></i> <a href="https://linkedin.com/in/parente">LinkedIn</a><br/>
             <i class="fa-solid fa-rss"></i> <a href="${site_root}/feed/index.xml">RSS</a><br/>
+            <i class="fa-brands fa-github"></i> <a rel="me" href="https://github.com/parente">GitHub</a><br/>
+            <i class="fa-brands fa-linkedin"></i> <a rel="me" href="https://linkedin.com/in/parente">LinkedIn</a><br/>
+            <a rel="me" href="https://me.parente.dev/">More links &#187;</a>
           </div>
         </div>
         <div class="col-md-9" id="latest">
