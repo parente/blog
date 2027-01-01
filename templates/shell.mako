@@ -18,6 +18,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
     <link rel="stylesheet" href="${site_root}/static/css/site.css" type="text/css" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("blog-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (e) {}
+    </script>
     <script src="https://kit.fontawesome.com/0affbb0817.js" crossorigin="anonymous"></script>
   </head>
   <body>
@@ -29,6 +37,15 @@
           <a href="${site_root}/">Latest</a>
           <a href="${site_root}/posts/">Posts</a>
           <a href="${site_root}/about/">About</a>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
         </nav>
       </header>
 
@@ -68,5 +85,36 @@
         <p class="footerText">Copyright &copy; 2008, 2027 Peter Parente. All rights reserved. Except for materials otherwise noted. </p>
       </footer>
     </div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var btn = document.getElementById("themeToggle");
+        var media = window.matchMedia("(prefers-color-scheme: dark)");
+
+        function isDark() {
+          return root.dataset.theme ? root.dataset.theme === "dark" : media.matches;
+        }
+
+        function syncLabel() {
+          var label = isDark() ? "Switch to light theme" : "Switch to dark theme";
+          btn.setAttribute("aria-label", label);
+          btn.setAttribute("title", label);
+        }
+
+        syncLabel();
+
+        btn.addEventListener("click", function () {
+          var next = isDark() ? "light" : "dark";
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem("blog-theme", next);
+          } catch (e) {}
+          syncLabel();
+          window.dispatchEvent(new CustomEvent("themechange", { detail: { dark: next === "dark" } }));
+        });
+
+        media.addEventListener("change", syncLabel);
+      })();
+    </script>
   </body>
 </html>

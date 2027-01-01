@@ -69,21 +69,39 @@
 
 /* Dark mode theme alternative */
 @media (prefers-color-scheme: dark) {
-    .input_prompt {
+    :root:not([data-theme="light"]) .input_prompt {
         color: #7f9fff;
     }
 
-    .output_prompt {
+    :root:not([data-theme="light"]) .output_prompt {
         color: #ff7f7f;
     }
 
-    .input_area pre {
+    :root:not([data-theme="light"]) .input_area pre {
         background-color: #2a2e2c;
     }
 
-    .output_subarea td,
-    .output_subarea th,
-    .output_subarea table {
+    :root:not([data-theme="light"]) .output_subarea td,
+    :root:not([data-theme="light"]) .output_subarea th,
+    :root:not([data-theme="light"]) .output_subarea table {
         border-color: #444;
     }
+}
+
+html[data-theme="dark"] .input_prompt {
+    color: #7f9fff;
+}
+
+html[data-theme="dark"] .output_prompt {
+    color: #ff7f7f;
+}
+
+html[data-theme="dark"] .input_area pre {
+    background-color: #2a2e2c;
+}
+
+html[data-theme="dark"] .output_subarea td,
+html[data-theme="dark"] .output_subarea th,
+html[data-theme="dark"] .output_subarea table {
+    border-color: #444;
 }
