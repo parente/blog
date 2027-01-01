@@ -20,6 +20,8 @@ check:
 build:
 	uv run python generate.py
 
-# Serve the latest local build over HTTP
-server:
-	open http://localhost:8000/_output && uv run python -m http.server
+# Serve the blog locally and rebuild on source file changes
+serve:
+	uv run python generate.py --serve --open
+
+alias server := serve

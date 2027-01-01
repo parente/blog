@@ -1,11 +1,17 @@
 #!/usr/bin/env python
 """Renders my blog."""
 
+import argparse
 import contextlib
+import functools
 import glob
+import http.server
 import os
 import re
 import shutil
+import threading
+import traceback
+import webbrowser
 from datetime import datetime
 from os.path import join
 from typing import Any, NotRequired, TypedDict, cast
@@ -265,6 +271,7 @@ def load_pages() -> list[Page]:
 def save_static():
     """Duplicate the static directory in the output directory."""
     shutil.copytree(STATIC_DIR, join(OUT_DIR, STATIC_DIR))
+    shutil.copy2(join(STATIC_DIR, "favicon.ico"), join(OUT_DIR, "favicon.ico"))
 
 
 def clean():
@@ -285,5 +292,98 @@ def main():
     save_atom(pages)
 
 
+def _snapshot_sources() -> dict[str, int]:
+    """Return a mapping of source file paths to their modification times (ns)."""
+    snapshot: dict[str, int] = {}
+    for root_dir in (PAGES_DIR, TEMPLATES_DIR, STATIC_DIR):
+        for dirpath, _, filenames in os.walk(root_dir):
+            for name in filenames:
+                path = join(dirpath, name)
+                with contextlib.suppress(OSError):
+                    snapshot[path] = os.stat(path).st_mtime_ns
+    return snapshot
+
+
+class _ReusableThreadingHTTPServer(http.server.ThreadingHTTPServer):
+    allow_reuse_address = True
+
+
+def serve(port: int = 8000, open_browser: bool = False):
+    """Build the site, serve it over HTTP, and rebuild when source files change."""
+    build_lock = threading.Lock()
+    stop_event = threading.Event()
+
+    with build_lock:
+        main()
+
+    def watch():
+        last = _snapshot_sources()
+        while not stop_event.wait(0.3):
+            current = _snapshot_sources()
+            if current != last:
+                last = current
+                print("\nChanges detected, rebuilding...")
+                with build_lock:
+                    try:
+                        main()
+                        print("Rebuild complete.")
+                    except Exception:
+                        traceback.print_exc()
+
+    class _Handler(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):
+            with build_lock:
+                super().do_GET()
+
+        def do_HEAD(self):
+            with build_lock:
+                super().do_HEAD()
+
+    watcher = threading.Thread(target=watch, daemon=True)
+    watcher.start()
+
+    handler = functools.partial(_Handler, directory=OUT_DIR)
+    url = f"http://localhost:{port}/"
+    with _ReusableThreadingHTTPServer(("127.0.0.1", port), handler) as server:
+        print(
+            f"\nServing {OUT_DIR}/ at {url} "
+            f"(watching {PAGES_DIR}/, {TEMPLATES_DIR}/, {STATIC_DIR}/)"
+        )
+        if open_browser:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("\nStopping server.")
+        finally:
+            stop_event.set()
+
+
+def cli():
+    """Parse CLI arguments and run either a one-shot build or the live-rebuild server."""
+    parser = argparse.ArgumentParser(description="Build or serve the blog.")
+    parser.add_argument(
+        "--serve",
+        action="store_true",
+        help="Serve the built site locally and rebuild on source file changes.",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8000,
+        help="Port for the local dev server (default: 8000).",
+    )
+    parser.add_argument(
+        "--open",
+        action="store_true",
+        help="Open the local dev server URL in the default browser.",
+    )
+    args = parser.parse_args()
+    if args.serve:
+        serve(port=args.port, open_browser=args.open)
+    else:
+        main()
+
+
 if __name__ == "__main__":
-    main()
+    cli()
