@@ -746,7 +746,7 @@ dtype: int64</pre>
 <div class="cell border-box-sizing text_cell rendered"><div class="prompt input_prompt">
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<p>See the <a href="http://pandas.pydata.org/pandas-docs/stable/generated/pandas.io.json.json_normalize.html">pandas documentation</a> for complete information about the <code>json_normalize</code> function. You can also <a href="https://github.com/parente/blog/blob/master/pages/flatten-nested-json-with-pandas/index.ipynb">download this post as a Jupyter Notebook</a> and run it yourself.</p>
+<p>See the <a href="http://pandas.pydata.org/pandas-docs/stable/generated/pandas.io.json.json_normalize.html">pandas documentation</a> for complete information about the <code>json_normalize</code> function. You can also <a href="https://github.com/parente/blog/blob/main/pages/20160609-flatten-nested-json-with-pandas/index.ipynb">download this post as a Jupyter Notebook</a> and run it yourself.</p>
 
 </div>
 </div>
