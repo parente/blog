@@ -24,12 +24,12 @@
 
 <%block name="pageMeta">
   % if page['allow_comments']:
-  <div class="footerSection" id="userComments">
+  <div class="pageMetaSection" id="userComments">
     <script src="${site_root}/static/js/comments.js" async></script>
   </div>
-  % endif 
+  % endif
   % if 'next' in page:
-    <div class="footerSection" id="nextRead">
+    <div class="pageMetaSection" id="nextRead">
         <h3>Another Read: <a href="${site_root}/${page['next']['slug']}">${page['next']['title']} &#187;</a></h3>
         <div class="excerpt">${page['next']['excerpt']}</div>
     </div>

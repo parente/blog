@@ -34,9 +34,9 @@
       <header id="siteTitle">
         <h1><a href="${site_root}/">${site_name}</a></h1>
         <nav>
-          <a href="${site_root}/">Latest</a>
-          <a href="${site_root}/posts/">Posts</a>
-          <a href="${site_root}/about/">About</a>
+          <a href="${site_root}/" class="${'active' if active_nav == 'home' else ''}">Home</a>
+          <a href="${site_root}/posts/" class="${'active' if active_nav == 'posts' else ''}">Blog</a>
+          <a href="${site_root}/about/" class="${'active' if active_nav == 'about' else ''}">About</a>
           <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
@@ -57,32 +57,18 @@
       <!-- Page Meta -->
       <%block name="pageMeta" />
 
-      <!-- Site Meta -->
-      <div class="row footerSection gx-5" id="siteMeta">
-
-        <div class="col-md-3" id="social">
-          <h3>Follow</h3>
-          <div>
-            <i class="fa-solid fa-rss"></i> <a href="${site_root}/feed/index.xml">RSS</a><br/>
-            <i class="fa-brands fa-github"></i> <a rel="me" href="https://github.com/parente">GitHub</a><br/>
-            <i class="fa-brands fa-linkedin"></i> <a rel="me" href="https://linkedin.com/in/parente">LinkedIn</a><br/>
-            <a rel="me" href="https://me.parente.dev/">More links &#187;</a>
-          </div>
-        </div>
-        <div class="col-md-9" id="latest">
-          <h3>Latest Posts</h3>
-          <ul class="archiveList">
-          % for recent in all_pages[:3]:
-            <li><span class="date">${recent['date'].strftime('%Y-%m-%d')}</span> &mdash; <a href="${site_root}/${recent['slug']}">${recent['title']}</a></li>
-          % endfor
-            <li><a href="${site_root}/posts/">See all posts &#187;</a></li>
-          </ul>
-        </div>
-      </div>
-
       <!-- Footer -->
       <footer id="siteFooter" class="footerSection">
-        <p class="footerText">Copyright &copy; 2008, 2027 Peter Parente. All rights reserved. Except for materials otherwise noted. </p>
+        <div id="social">
+          <a href="${site_root}/feed/index.xml"><i class="fa-solid fa-rss"></i> RSS</a>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <a rel="me" href="https://github.com/parente"><i class="fa-brands fa-github"></i> GitHub</a>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <a rel="me" href="https://linkedin.com/in/parente"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <a rel="me" href="https://me.parente.dev/">More links &#187;</a>
+        </div>
+        <p class="footerText">Copyright &copy; 2008, 2027 Peter Parente. All rights reserved. Except for materials otherwise noted.</p>
       </footer>
     </div>
     <script>

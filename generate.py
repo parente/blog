@@ -52,12 +52,18 @@ class Page(TypedDict):
     author: NotRequired[str]
     # Brief introductory comment above the start of a page *in HTML*
     author_comment: NotRequired[str]
+    # Understated right-aligned aside for the Blog section on the home page
+    blog_lead: NotRequired[str]
     # YYYY-MM-DD date of the page (parsed to datetime by org_pages)
     date: NotRequired[str | datetime]
     # A brief summary of the page
     excerpt: str
     # The rendered HTML of the page
     html: NotRequired[str]
+    # Short intro line for the home page *in HTML*
+    intro: NotRequired[str]
+    # Understated right-aligned aside for the Lately section on the home page
+    lately_lead: NotRequired[str]
     # The next page in chronological series of pages
     next: Page
     # Flag to skip rendering the page
@@ -119,23 +125,38 @@ def save_atom(pages: list[Page]):
 def save_archive(pages: list[Page]):
     """Save an HTML document listing all of the pages."""
     archive_tmpl = TMPL_LOOKUP.get_template("archive.mako")
-    html = archive_tmpl.render(site_name=SITE_NAME, site_root="..", all_pages=pages)
+    html = archive_tmpl.render(
+        site_name=SITE_NAME,
+        site_root="..",
+        all_pages=pages,
+        active_nav="posts",
+    )
     os.makedirs(join(OUT_DIR, "posts"))
     with open(join(OUT_DIR, "posts", "index.html"), "wb") as f:
         f.write(html)
 
 
-def save_latest(pages: list[Page]):
-    """Save the latest page as index.html."""
-    page = pages[0]
-    tmpl_name = page.get("template", "page.mako")
-    page_tmpl = TMPL_LOOKUP.get_template(tmpl_name)
-    html = page_tmpl.render(
-        site_name=SITE_NAME, site_root=".", page=page, all_pages=pages
+def save_home(pages: list[Page]):
+    """Save the home page as index.html."""
+    home_src = join(PAGES_DIR, "home")
+    page: dict[str, Any] = {}
+    MarkdownParser().execute(home_src, page)
+    if "html" not in page:
+        raise RuntimeError("Nothing rendered HTML for " + home_src)
+
+    home_tmpl = TMPL_LOOKUP.get_template("home.mako")
+    recent_posts = [p for p in pages if "date" in p][:5]
+    html = home_tmpl.render(
+        site_name=SITE_NAME,
+        site_root=".",
+        page=cast(Page, page),
+        recent_posts=recent_posts,
+        all_pages=pages,
+        active_nav="home",
     )
-    in_tree = page["src"]
-    print("Saving", in_tree, "as latest")
-    copyinto(in_tree, OUT_DIR)
+    print("Saving", home_src, "as home")
+    copyinto(home_src, OUT_DIR)
+    os.remove(join(OUT_DIR, "index.md"))
     with open(join(OUT_DIR, "index.html"), "wb") as f:
         f.write(html)
 
@@ -149,8 +170,13 @@ def save_html(pages: list[Page]):
 
         tmpl_name = page.get("template", "page.mako")
         page_tmpl = TMPL_LOOKUP.get_template(tmpl_name)
+        active_nav = "posts" if "date" in page else page["slug"]
         html = page_tmpl.render(
-            site_name=SITE_NAME, site_root="..", page=page, all_pages=pages
+            site_name=SITE_NAME,
+            site_root="..",
+            page=page,
+            all_pages=pages,
+            active_nav=active_nav,
         )
         shutil.copytree(in_tree, out_tree)
         with open(join(out_tree, "index.html"), "wb") as f:
@@ -257,6 +283,8 @@ def load_pages() -> list[Page]:
     pages: list[Page] = []
     handlers = [MarkdownParser()]
     for path in glob.glob(join(PAGES_DIR, "*")):
+        if os.path.basename(path) == "home":
+            continue
         page: dict[str, Any] = {}
         for handler in handlers:
             handler.execute(path, page)
@@ -286,7 +314,7 @@ def main():
     pages = load_pages()
     org_pages(pages)
     save_html(pages)
-    save_latest(pages)
+    save_home(pages)
     save_archive(pages)
     save_rss(pages)
     save_atom(pages)

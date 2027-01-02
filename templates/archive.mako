@@ -2,7 +2,7 @@
 <%inherit file="shell.mako"/>
 
 <%block name="header">
-    <title>All Posts - ${site_name}</title>
+    <title>Blog - ${site_name}</title>
 </%block>
 
 <%block name="mainColumn">
